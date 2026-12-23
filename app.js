@@ -37,10 +37,15 @@ ${v.isHome ? html`
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px; border-top: 2px solid #FFFFFF; padding-top: 10px">
 <p style="font-size: 16px; font-weight: 500">${v.headLine}</p>
+${v.same ? html`
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 19px; font-weight: 700">
 <p>${v.adultLabel} ${v.perAdult}</p>
 ${v.hasKids ? html`<p>বাচ্চা ${v.perKid}</p>` : null}
 </div>
+` : null}
+${v.mixed ? html`
+<p style="font-size: 16px; font-weight: 600">কিছু খরচে সবাই নেই, তাই জনপ্রতি পরিবার ভেদে আলাদা। “হিসাব” পাতায় দেখুন।</p>
+` : null}
 </div>
 </div>
 </section>
@@ -148,6 +153,23 @@ ${v.payers.map((p) => html`
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<p style="font-weight: 600">এই খরচ কাদের জন্য</p>
+<button onClick=${v.toggleAll} style="flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #14201A; color: #FFFFFF; font-size: 15px; font-weight: 600">${v.allLabel}</button>
+</div>
+<div style="display: flex; flex-direction: column; background: #FFFFFF; border-radius: 14px; padding: 4px 8px">
+${v.famPick.map((q) => html`
+<button onClick=${q.pick} aria-pressed=${q.on} style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; border: 0; background: none; text-align: left; font-size: 16px">
+<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="24" height="24" rx="7" fill=${q.box} stroke=${q.edge} stroke-width="2"></rect><path d="M7.500 13.500l3.700 3.700 7.300-8" stroke="#FFFFFF" stroke-width="2.600"></path></svg>
+<span style="flex: 1 1 0; min-width: 0; font-weight: 600; overflow-wrap: anywhere">${q.name}</span>
+<span style="flex: none; font-size: 15px; color: #55635C">${q.note}</span>
+</button>
+`)}
+</div>
+<p style="font-size: 15px; color: #55635C">${v.splitLine}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
 <p style="font-weight: 600">রিসিপ্টের ছবি</p>
 ${v.photoSrc ? html`
 <div style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border-radius: 14px; padding: 12px">
@@ -196,6 +218,7 @@ ${v.isDetail ? html`
 <p style="font-size: 44px; font-weight: 800; line-height: 1.2">${v.d.amt}</p>
 <p style="color: #55635C">${v.d.sub}</p>
 <p style="color: #55635C">${v.d.fam}</p>
+<p style="margin-top: 8px; font-weight: 600">${v.d.forWhom}</p>
 </div>
 ${v.d.photo ? html`
 <img src=${v.d.photo} alt="রিসিপ্টের ছবি" style="width: 100%; border-radius: 14px; background: #FFFFFF" />
@@ -246,6 +269,16 @@ ${v.famRows.map((r) => html`
 ${v.hasExpenses ? html`
 <section style="display: flex; flex-direction: column; gap: 10px">
 <h3 style="font-size: 19px; font-weight: 700">জনপ্রতি কোন খাতে কত</h3>
+${v.mixed ? html`
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="color: #55635C">যে পরিবার যে খরচে ছিল, শুধু সেগুলোর হিসাব। পরিবার বাছুন।</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+${v.famTabs.map((q) => html`
+<button onClick=${q.pick} aria-pressed=${q.on} style="min-height: 44px; padding: 0 16px; border: 1px solid ${q.line}; border-radius: 22px; background: ${q.bg}; color: ${q.fg}; font-size: 16px; font-weight: 600">${q.name}</button>
+`)}
+</div>
+</div>
+` : null}
 <table class="share">
 <thead><tr><th scope="col" style="width: 34%">খাত</th><th scope="col" style="width: 22%">মোট</th><th scope="col" style="width: 22%">বড়</th><th scope="col" style="width: 22%">বাচ্চা</th></tr></thead>
 <tbody>
@@ -253,7 +286,7 @@ ${v.perCat.map((c) => html`
 <tr><th scope="row">${c.name}</th><td>${c.total}</td><td>${c.adult}</td><td>${c.kid}</td></tr>
 `)}
 </tbody>
-<tfoot><tr><th scope="row">মোট</th><td>${v.total}</td><td>${v.perAdult}</td><td>${v.perKid}</td></tr></tfoot>
+<tfoot><tr><th scope="row">মোট</th><td>${v.famTotal}</td><td>${v.perAdult}</td><td>${v.perKid}</td></tr></tfoot>
 </table>
 </section>
 ` : null}
@@ -299,6 +332,18 @@ ${fa.members.map((p) => html`
 <div style="display: flex; gap: 8px">
 <input type="text" maxlength="24" aria-label="নতুন প্রোফাইলের নাম" placeholder="নতুন প্রোফাইলের নাম" value=${fa.draft} onInput=${fa.setDraft} style="flex: 1 1 0; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #7D8C84; border-radius: 10px; background: #FFFFFF; font-size: 16px" />
 <button onClick=${fa.addMember} style="flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #14201A; color: #FFFFFF; font-size: 15px; font-weight: 600">খুলুন</button>
+</div>
+${fa.justAdded ? html`
+<div style="display: flex; flex-direction: column; gap: 10px; background: #FFF3CC; border-radius: 12px; padding: 12px 14px">
+<p style="font-size: 15px">আগে লেখা খরচগুলোতে এই পরিবারকে ধরা হয়নি। এরপরের খরচগুলোতে থাকবে।</p>
+<button onClick=${fa.joinAll} style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #14201A; color: #FFFFFF; font-size: 15px; font-weight: 600">শুরু থেকেই ছিল, সব খরচে ধরুন</button>
+</div>
+` : null}
+<div style="display: flex; flex-direction: column; gap: 2px">
+${fa.left ? html`
+<p style="font-size: 15px; font-weight: 600; color: #A3420A">চলে গেছে। নতুন খরচে নিজে থেকে ধরা হবে না।</p>
+` : null}
+<button onClick=${fa.toggleLeft} style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: #0B5A3C; font-size: 15px; font-weight: 600; text-decoration: underline">${fa.leftLabel}</button>
 </div>
 ${fa.canDelete ? html`
 <button onClick=${fa.del} style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: #A3420A; font-size: 15px; font-weight: 600; text-decoration: underline">${fa.delLabel}</button>
@@ -374,7 +419,7 @@ const sample = () => ({
     { id: 'e1', cents: 4860, cat: 'gas', by: 'm5', date: iso(1), note: 'Maverik', at: 1 },
     { id: 'e2', cents: 13875, cat: 'grocery', by: 'm1', date: iso(1), note: 'Walmart', at: 2 },
     { id: 'e3', cents: 5225, cat: 'gas', by: 'm1', date: iso(1), note: 'Shell', at: 3 },
-    { id: 'e4', cents: 9640, cat: 'food', by: 'm3', date: iso(0), note: 'দুপুরের খাবার', at: 4 },
+    { id: 'e4', cents: 9640, cat: 'food', by: 'm3', date: iso(0), note: 'দুপুরের খাবার', fams: ['f1', 'f2'], at: 4 },
     { id: 'e5', cents: 7000, cat: 'entry', by: 'm4', date: iso(0), note: 'পার্কের টিকিট', at: 5 }
   ]
 });
@@ -382,25 +427,43 @@ const blank = () => ({ sample: false, name: '', kids: {}, photos: {}, families: 
 const catOf = (id) => CATS.find((c) => c.id === id) || CATS[5];
 const kidPart = (data, id) => { const v = (data.kids || {})[id]; return typeof v === 'number' ? v : catOf(id).kid; };
 
-// Each category is split on its own: an adult is 1 share, a child is 1, 0.5 or 0 of a share.
+// Families an expense is for. Expenses written before this choice existed have no list and count for everyone.
+const famsOf = (data, e) => {
+  const inside = e.fams ? data.families.filter((f) => e.fams.includes(f.id)) : [];
+  return inside.length ? inside : data.families;
+};
+
+// Each expense is split among its own families: an adult is 1 share, a child is 1, 0.5 or 0 of a share.
 function settle(data) {
-  const total = data.expenses.reduce((a, e) => a + e.cents, 0);
   const adults = data.families.reduce((a, f) => a + f.adults, 0);
   const kids = data.families.reduce((a, f) => a + f.kids, 0);
-  const famOf = {};
+  const famOf = {}, acc = {}, catSum = {};
   data.members.forEach((m) => { famOf[m.id] = m.fam; });
-  const cats = CATS.map((c) => {
-    const sum = data.expenses.filter((e) => catOf(e.cat) === c).reduce((a, e) => a + e.cents, 0);
-    const part = kidPart(data, c.id);
-    const shares = adults + kids * part;
-    const adult = shares ? sum / shares : 0;
-    return { c, sum, adult, kid: adult * part };
-  }).filter((x) => x.sum > 0);
-  const perAdult = cats.reduce((a, x) => a + x.adult, 0), perKid = cats.reduce((a, x) => a + x.kid, 0);
+  data.families.forEach((f) => { acc[f.id] = { paid: 0, exact: 0, cats: {} }; });
+  let total = 0, same = true;
+  data.expenses.forEach((e) => {
+    const c = catOf(e.cat).id, part = kidPart(data, c), inside = famsOf(data, e);
+    total += e.cents;
+    catSum[c] = (catSum[c] || 0) + e.cents;
+    if (acc[famOf[e.by]]) acc[famOf[e.by]].paid += e.cents;
+    if (inside.length < data.families.length) same = false;
+    const shares = inside.reduce((a, f) => a + f.adults + f.kids * part, 0);
+    inside.forEach((f) => {
+      const adult = shares ? e.cents / shares : 0, x = acc[f.id];
+      const y = x.cats[c] || (x.cats[c] = { sum: 0, adult: 0, kid: 0 });
+      y.sum += e.cents; y.adult += adult; y.kid += adult * part;
+      x.exact += adult * (f.adults + f.kids * part);
+    });
+  });
+  const cats = CATS.map((c) => ({ c, sum: catSum[c.id] || 0 })).filter((x) => x.sum > 0);
+  // what one adult and one child of a family owe, by category
+  const headOf = (id) => {
+    const list = CATS.filter((c) => acc[id] && acc[id].cats[c.id]).map((c) => Object.assign({ c }, acc[id].cats[c.id])).sort((a, b) => b.sum - a.sum);
+    const add = (k) => list.reduce((a, x) => a + x[k], 0);
+    return { list, sum: add('sum'), adult: add('adult'), kid: add('kid') };
+  };
   const rows = data.families.map((f) => {
-    const paid = data.expenses.filter((e) => famOf[e.by] === f.id).reduce((a, e) => a + e.cents, 0);
-    const exact = f.adults * perAdult + f.kids * perKid;
-    const share = Math.floor(exact + 1e-6);
+    const { paid, exact } = acc[f.id], share = Math.floor(exact + 1e-6);
     return { f, paid, share, frac: exact - share };
   });
   // spread the leftover cents so the shares add up to the exact total
@@ -418,7 +481,7 @@ function settle(data) {
     if (!owe[i].v) i += 1;
     if (!get[j].v) j += 1;
   }
-  return { total, adults, kids, cats, perAdult, perKid, rows, moves };
+  return { total, adults, kids, cats, same, headOf, rows, moves };
 }
 
 class Component extends DCLogic {
@@ -427,14 +490,19 @@ class Component extends DCLogic {
     this.main = null;
     this.setMain = (el) => { this.main = el; };
     const live = props && props.live;
-    this.state = { data: live ? null : sample(), me: live ? live.me : 'm1', view: null, filter: '', openId: '', confirm: '', error: '', toast: '', newFam: '', drafts: {}, nameDraft: null, editId: '', form: null };
+    this.state = { data: live ? null : sample(), me: live ? live.me : 'm1', view: null, filter: '', openId: '', confirm: '', error: '', toast: '', newFam: '', drafts: {}, nameDraft: null, editId: '', form: null, added: '', famTab: '' };
   }
   // props.live is the shared (Firebase) book; without it everything stays in this browser
   book() { return this.props.live ? this.props.live.data : this.state.data; }
   stores() { return !this.props.live && (!this.props.screen || this.props.screen === 'home'); }
   emptyForm() {
     const data = this.book(), me = data.members.find((m) => m.id === this.state.me);
-    return { amount: '', cat: 'food', by: me ? me.id : '', date: iso(0), note: '', photo: '', newPhoto: false };
+    return { amount: '', cat: 'food', by: me ? me.id : '', date: iso(0), note: '', photo: '', newPhoto: false, fams: this.present() };
+  }
+  // families still on the trip: the starting choice for a new expense
+  present() {
+    const all = this.book().families, here = all.filter((f) => !f.left);
+    return (here.length ? here : all).map((f) => f.id);
   }
   componentDidMount() {
     if (!this.stores()) return;
@@ -512,9 +580,11 @@ class Component extends DCLogic {
     const cents = toCents(form.amount);
     if (!cents) return this.setState({ error: 'কত ডলার খরচ হয়েছে লিখুন, যেমন 45.20' });
     if (!form.by) return this.setState({ error: 'টাকা কে দিয়েছেন বাছুন' });
+    const fams = data.families.filter((f) => form.fams.includes(f.id)).map((f) => f.id);
+    if (!fams.length) return this.setState({ error: 'এই খরচ কাদের জন্য, অন্তত একটা পরিবার বাছুন' });
     const old = data.expenses.find((e) => e.id === editId);
     const id = editId || uid();
-    const ops = [['expenses', id, { cents, cat: form.cat, by: form.by, date: form.date || iso(0), note: form.note.trim(), at: (old && old.at) || Date.now(), hasPhoto: form.newPhoto ? !!form.photo : !!(old && old.hasPhoto) }]];
+    const ops = [['expenses', id, { cents, cat: form.cat, by: form.by, fams, date: form.date || iso(0), note: form.note.trim(), at: (old && old.at) || Date.now(), hasPhoto: form.newPhoto ? !!form.photo : !!(old && old.hasPhoto) }]];
     if (form.newPhoto && (form.photo || (old && old.hasPhoto))) ops.push(['photos', id, form.photo ? { src: form.photo } : null]);
     this.go('home', { filter: '', editId: '', form: null });
     this.say(money(cents) + ' লেখা হয়েছে');
@@ -531,6 +601,16 @@ class Component extends DCLogic {
     const list = data.expenses.filter((e) => !filter || e.cat === filter).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at));
     const cur = data.expenses.find((e) => e.id === s.openId), curPhoto = cur ? this.photoOf(cur.id) : '';
     const me = data.members.find((m) => m.id === s.me);
+    const names = (l) => l.map((f) => f.name).join(', ');
+    const forWhom = (e) => {
+      const inside = famsOf(data, e), out = data.families.filter((f) => !inside.includes(f));
+      return !out.length ? '' : out.length < inside.length ? names(out) + ' বাদে' : 'শুধু ' + names(inside);
+    };
+    const picked = data.families.filter((f) => form.fams.includes(f.id)), allIn = picked.length === data.families.length;
+    const part = kidPart(data, form.cat), units = picked.reduce((a, f) => a + f.adults + f.kids * part, 0), typed = toCents(form.amount);
+    const nA = picked.reduce((a, f) => a + f.adults, 0), nK = picked.reduce((a, f) => a + f.kids, 0);
+    const tab = data.families.find((f) => f.id === s.famTab) || data.families.find((f) => me && f.id === me.fam) || data.families[0] || { id: '' };
+    const head = sum.headOf(tab.id);
     const strip = (x) => { const y = Object.assign({}, x); delete y.id; return y; };
     const count = (f, key, word, min) => ({
       text: f[key] + ' ' + word, less: word + ' একজন কমান', more: word + ' একজন বাড়ান',
@@ -552,13 +632,15 @@ class Component extends DCLogic {
         return { name, go: () => this.go(id), cur: on ? 'page' : undefined, bg: on ? '#DDEBE4' : '#FFFFFF', fg: on ? '#0B5A3C' : '#45524B' };
       }),
       total: money(sum.total), headLine: data.families.length + ' পরিবার, ' + people(sum.adults, sum.kids),
-      hasKids: sum.kids > 0, adultLabel: sum.kids > 0 ? 'বড় জনপ্রতি' : 'জনপ্রতি', perAdult: money(sum.perAdult), perKid: money(sum.perKid),
+      hasKids: sum.kids > 0, adultLabel: sum.kids > 0 ? 'বড় জনপ্রতি' : 'জনপ্রতি', perAdult: money(head.adult), perKid: money(head.kid), famTotal: money(head.sum),
+      same: sum.same, mixed: !sum.same,
+      famTabs: data.families.map((f) => Object.assign({ name: f.name, pick: () => this.setState({ famTab: f.id }) }, chip(f.id === tab.id))),
       isSample: !!data.sample, clearSample: () => { const b = blank(); this.setState({ data: b, me: '' }); this.keep(b, ''); this.go('people', { filter: '', form: null }); },
       noFamilies: !data.families.length, hasExpenses: data.expenses.length > 0, readyEmpty: data.families.length > 0 && !data.expenses.length,
       catRows: byCat.map(({ c, sum: v }) => ({ name: c.name, icon: c.icon, amt: money(v), pct: Math.round(v / sum.total * 100) + '%', on: filter === c.id, bg: filter === c.id ? '#DDEBE4' : '#FFFFFF', pick: () => this.setState({ filter: filter === c.id ? '' : c.id }) })),
-      perCat: byCat.map((x) => ({ name: x.c.name, total: money(x.sum), adult: money(x.adult), kid: money(x.kid) })),
+      perCat: head.list.map((x) => ({ name: x.c.name, total: money(x.sum), adult: money(x.adult), kid: money(x.kid) })),
       listTitle: filter ? catOf(filter).name + ' খাতের খরচ' : 'সব খরচ', filtered: !!filter, clearFilter: () => this.setState({ filter: '' }),
-      expenses: list.map((e) => ({ title: e.note || catOf(e.cat).name, sub: who(e.by).name + ', ' + nice(e.date) + (e.note ? ', ' + catOf(e.cat).name : ''), amt: money(e.cents), photo: !!e.hasPhoto, open: () => { if (live && e.hasPhoto) live.loadPhoto(e.id); this.go('detail', { openId: e.id }); } })),
+      expenses: list.map((e) => ({ title: e.note || catOf(e.cat).name, sub: who(e.by).name + ', ' + nice(e.date) + (e.note ? ', ' + catOf(e.cat).name : '') + (forWhom(e) ? ', ' + forWhom(e) : ''), amt: money(e.cents), photo: !!e.hasPhoto, open: () => { if (live && e.hasPhoto) live.loadPhoto(e.id); this.go('detail', { openId: e.id }); } })),
 
       formTitle: s.editId ? 'খরচ বদলান' : 'নতুন খরচ',
       noMembers: !data.members.length, hasMembers: data.members.length > 0,
@@ -566,13 +648,18 @@ class Component extends DCLogic {
       setAmount: (e) => this.setForm({ amount: e.target.value }), setNote: (e) => this.setForm({ note: e.target.value }), setDate: (e) => this.setForm({ date: e.target.value }),
       catPick: CATS.map((c) => Object.assign({ name: c.name, icon: c.icon, pick: () => this.setForm({ cat: c.id }) }, chip(form.cat === c.id))),
       payers: data.members.map((m) => Object.assign({ name: m.name, pick: () => this.setForm({ by: m.id }) }, chip(form.by === m.id))),
+      famPick: data.families.map((f) => { const on = form.fams.includes(f.id); return { name: f.name, on, box: on ? '#0B5A3C' : '#FFFFFF', edge: on ? '#0B5A3C' : '#7D8C84', note: on ? people(f.adults, f.kids) : f.left ? 'চলে গেছে' : 'বাদ', pick: () => this.setForm({ fams: on ? form.fams.filter((x) => x !== f.id) : form.fams.concat(f.id) }) }; }),
+      allLabel: allIn ? 'সবাইকে বাদ দিন' : 'সবাইকে ধরুন',
+      toggleAll: () => this.setForm({ fams: allIn ? [] : data.families.map((f) => f.id) }),
+      splitLine: !picked.length ? 'কাউকে ধরা হয়নি। যারা এই খরচে ছিল তাদের বাছুন।' : 'ভাগ হবে ' + people(nA, nK) + ' মিলে' + (typed && units ? ': ' + (nK ? 'বড় ' : 'জনপ্রতি ') + money(typed / units) + (nK ? ', বাচ্চা ' + money(typed / units * part) : '') : '') + '।',
       pickPhoto: (e) => this.readPhoto(e), dropPhoto: () => this.setForm({ photo: '', newPhoto: true }), save: () => this.save(),
 
       d: cur ? {
         title: cur.note || catOf(cur.cat).name, amt: money(cur.cents), sub: catOf(cur.cat).name + ', ' + nice(cur.date), fam: 'দিয়েছেন ' + who(cur.by).name + ' (' + famName(who(cur.by).fam) + ')',
+        forWhom: 'যাদের খরচ: ' + (forWhom(cur) ? names(famsOf(data, cur)) : 'সবাই'),
         photo: curPhoto, noPhoto: !curPhoto,
         photoNote: cur.hasPhoto ? 'রিসিপ্টের ছবি আসছে। নেট না থাকলে পরে দেখা যাবে।' : 'এই খরচে রিসিপ্টের ছবি নেই। “বদলান” চেপে যোগ করতে পারেন।',
-        edit: () => this.go('add', { editId: cur.id, form: { amount: (cur.cents / 100).toFixed(2), cat: cur.cat, by: cur.by, date: cur.date, note: cur.note, photo: '', newPhoto: false } }),
+        edit: () => this.go('add', { editId: cur.id, form: { amount: (cur.cents / 100).toFixed(2), cat: cur.cat, by: cur.by, date: cur.date, note: cur.note, photo: '', newPhoto: false, fams: famsOf(data, cur).map((f) => f.id) } }),
         delLabel: s.confirm === cur.id ? 'সত্যিই মুছবেন?' : 'মুছুন',
         del: () => {
           if (s.confirm !== cur.id) return this.setState({ confirm: cur.id });
@@ -587,7 +674,7 @@ class Component extends DCLogic {
 
       families: data.families.map((f) => {
         const mine = data.members.filter((m) => m.fam === f.id);
-        const used = data.expenses.some((e) => mine.some((m) => m.id === e.by));
+        const used = data.expenses.some((e) => mine.some((m) => m.id === e.by) || (e.fams && e.fams.includes(f.id)));
         return {
           name: f.name, counts: [count(f, 'adults', 'বড়', 1), count(f, 'kids', 'বাচ্চা', 0)],
           members: mine.map((m) => Object.assign({ name: m.name, pick: () => this.setMe(m.id) }, chip(m.id === s.me))),
@@ -599,6 +686,10 @@ class Component extends DCLogic {
             this.setState({ drafts: Object.assign({}, s.drafts, { [f.id]: '' }) });
             this.write([['members', id, { fam: f.id, name, at: Date.now() }]]);
           },
+          justAdded: s.added === f.id,
+          joinAll: () => { this.setState({ added: '' }); this.write(data.expenses.map((e) => ['expenses', e.id, Object.assign(strip(e), { fams: famsOf(data, e).map((x) => x.id).filter((x) => x !== f.id).concat(f.id) })])); this.say('আগের সব খরচে ধরা হয়েছে'); },
+          left: !!f.left, leftLabel: f.left ? 'আবার ট্রিপে ফিরেছে' : 'আগে চলে গেলে এখানে চাপুন',
+          toggleLeft: () => this.write([['families', f.id, Object.assign(strip(f), { left: !f.left })]]),
           canDelete: !used, delLabel: s.confirm === f.id ? 'সত্যিই এই পরিবার মুছবেন?' : 'পরিবার মুছুন',
           del: () => {
             if (s.confirm !== f.id) return this.setState({ confirm: f.id });
@@ -608,7 +699,11 @@ class Component extends DCLogic {
         };
       }),
       newFam: s.newFam, setNewFam: (e) => this.setState({ newFam: e.target.value }),
-      addFam: () => { const name = s.newFam.trim(); if (!name) return this.say('পরিবারের নাম লিখুন'); this.setState({ newFam: '' }); this.write([['families', uid(), { name, adults: 2, kids: 0, at: Date.now() }]]); },
+      addFam: () => { const name = s.newFam.trim(); if (!name) return this.say('পরিবারের নাম লিখুন'); const id = uid(), before = data.families.map((f) => f.id);
+        // someone joining later must not change what is already split: pin the old expenses to the families they had
+        const pins = before.length ? data.expenses.filter((e) => !e.fams).map((e) => ['expenses', e.id, Object.assign(strip(e), { fams: before })]) : [];
+        this.setState({ newFam: '', added: data.expenses.length ? id : '' });
+        this.write([['families', id, { name, adults: 2, kids: 0, at: Date.now() }]].concat(pins)); },
       kidRows: CATS.map((c) => ({ name: c.name, opts: [['পুরো', 1], ['হাফ', 0.5], ['ফ্রি', 0]].map(([name, v]) => Object.assign({ name, pick: () => this.write([['trip', '', { kids: Object.assign({}, data.kids, { [c.id]: v }) }]]) }, chip(kidPart(data, c.id) === v))) })),
       toast: s.toast
     };
@@ -682,6 +777,7 @@ class App extends Base {
     this.setState({ phase: 'start', code: '', link: '' });
   }
   write(ops, failed) {
+    if (ops.length > 400) { this.write(ops.slice(0, 400), failed); return this.write(ops.slice(400), failed); }
     const { fs, db } = this.c, trip = fs.doc(db, 'trips', this.state.code), batch = fs.writeBatch(db);
     ops.forEach(([where, id, doc]) => {
       if (where === 'trip') return batch.update(trip, doc.kids ? { kids: doc.kids } : doc);
